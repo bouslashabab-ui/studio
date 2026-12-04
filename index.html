@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>استوديو — صور وفيديو واقعي</title>
+<meta name="description" content="استوديو واحد: تكتب الوصف بالعربي، تطلع صورة واقعية أو فيديو سينمائي، وتحمّلها بأعلى جودة.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%23e8b45a'/%3E%3Ccircle cx='50' cy='50' r='18' fill='%23090a0f'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob b1"></span>
+  <span class="blob b2"></span>
+  <span class="blob b3"></span>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="21" stroke="url(#g1)" stroke-width="2.2"/>
+        <circle cx="24" cy="24" r="8.5" fill="url(#g1)"/>
+        <path d="M24 3v12M24 33v12M3 24h12M33 24h12" stroke="url(#g1)" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="48" y2="48">
+          <stop stop-color="#f7d38a"/><stop offset="1" stop-color="#d9932f"/>
+        </linearGradient></defs>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <b>استوديو</b>
+      <i>صور وفيديو واقعي</i>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="image" role="tab">صور</button>
+    <button class="tab" data-tab="video" role="tab">فيديو</button>
+    <button class="tab" data-tab="library" role="tab">المكتبة</button>
+  </nav>
+
+  <div class="clock" id="clock">
+    <span class="c-time" id="cTime">--:--:--</span>
+    <span class="c-date" id="cDate">—</span>
+  </div>
+</header>
+
+<main class="stage">
+
+  <!-- ============ IMAGE ============ -->
+  <section class="panel-view active" id="view-image">
+    <div class="hero">
+      <h1>اكتب اللي في دماغك… واطلع <em>صورة واقعية</em></h1>
+      <p>وصف بالعربي، ستايل جاهز، مقاس اللي انت عايزه. التوليد مجاني بالكامل.</p>
+    </div>
+
+    <div class="composer">
+      <div class="composer-head">
+        <label for="imgPrompt">الوصف</label>
+        <button class="ghost mini" id="btnEnhance" title="يحوّل وصفك العربي لوصف إنجليزي دقيق">✦ تحسين بالذكاء الاصطناعي</button>
+      </div>
+      <textarea id="imgPrompt" rows="3" placeholder="مثال: راجل مصري واقف في شارع قديم في القاهرة وقت الغروب، ضوء دافئ، تفاصيل عالية، تصوير سينمائي"></textarea>
+      <div class="prompt-foot">
+        <div class="chips" id="styleChips" aria-label="ستايل"></div>
+      </div>
+
+      <div class="controls">
+        <div class="ctrl">
+          <span class="ctrl-label">المقاس</span>
+          <div class="seg" id="ratioSeg" data-for="image"></div>
+        </div>
+        <div class="ctrl">
+          <span class="ctrl-label">عدد الصور</span>
+          <div class="seg small" id="countSeg">
+            <button data-count="1" class="on">1</button>
+            <button data-count="2">2</button>
+            <button data-count="3">3</button>
+          </div>
+        </div>
+        <button class="cta" id="btnImage">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h1.2l.9-1.5A2 2 0 0 1 9.8 2.6h4.4a2 2 0 0 1 1.7 1l.9 1.4H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.6"/></svg>
+          ولّد الصور
+        </button>
+      </div>
+    </div>
+
+    <div class="results" id="imageResults"></div>
+    <div class="empty" id="imageEmpty">
+      <div class="empty-art" aria-hidden="true">
+        <svg viewBox="0 0 120 90" fill="none"><rect x="6" y="10" width="108" height="70" rx="10" stroke="currentColor" stroke-width="1.4" opacity=".5"/><circle cx="38" cy="34" r="7" stroke="currentColor" stroke-width="1.4" opacity=".7"/><path d="M10 70l28-24 20 16 16-12 36 26" stroke="currentColor" stroke-width="1.4" opacity=".7"/></svg>
+      </div>
+      <p>لسه مفيش صور. اكتب وصف فوق واضغط <b>ولّد الصور</b>.</p>
+    </div>
+  </section>
+
+  <!-- ============ VIDEO ============ -->
+  <section class="panel-view" id="view-video">
+    <div class="hero">
+      <h1>من وصف واحد… <em>فيديو سينمائي</em> كامل</h1>
+      <p>الاستوديو يبني لقطات واقعية للوصف، يحرّك الكاميرا، يضيف موسيقى، ويطلعلك ملف فيديو تشغله وتنزّله.</p>
+    </div>
+
+    <div class="composer">
+      <div class="composer-head"><label for="vidPrompt">وصف الفيديو</label></div>
+      <textarea id="vidPrompt" rows="3" placeholder="مثال: أسد بيجري في الصحرا وقت الغروب، غبار، تصوير سينمائي بطيء"></textarea>
+
+      <div class="controls wrap">
+        <div class="ctrl">
+          <span class="ctrl-label">المقاس</span>
+          <div class="seg" id="ratioSegVideo" data-for="video"></div>
+        </div>
+        <div class="ctrl">
+          <span class="ctrl-label">عدد اللقطات</span>
+          <div class="seg small" id="shotSeg">
+            <button data-shots="2">2</button>
+            <button data-shots="3" class="on">3</button>
+            <button data-shots="4">4</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <span class="ctrl-label">مدة اللقطة</span>
+          <div class="seg small" id="durSeg">
+            <button data-dur="3">3ث</button>
+            <button data-dur="4" class="on">4ث</button>
+            <button data-dur="6">6ث</button>
+          </div>
+        </div>
+        <div class="ctrl">
+          <span class="ctrl-label">الموسيقى</span>
+          <div class="seg small" id="musicSeg">
+            <button data-music="epic" class="on">ملحمي</button>
+            <button data-music="calm">هادي</button>
+            <button data-music="mystery">غامض</button>
+            <button data-music="none">بدون</button>
+          </div>
+        </div>
+        <button class="cta" id="btnVideo">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="6" width="13" height="12" rx="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 11l5-3v8l-5-3v-2Z" stroke="currentColor" stroke-width="1.6"/></svg>
+          اعمل الفيديو
+        </button>
+      </div>
+
+      <div class="progress-wrap" id="vidProgress" hidden>
+        <div class="pbar"><i id="pbarFill"></i></div>
+        <div class="psteps">
+          <span id="pLabel">بجهّز اللقطات…</span>
+          <span id="pPct">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="results video-results" id="videoResults"></div>
+    <div class="empty" id="videoEmpty">
+      <div class="empty-art" aria-hidden="true">
+        <svg viewBox="0 0 120 90" fill="none"><rect x="8" y="16" width="80" height="58" rx="8" stroke="currentColor" stroke-width="1.4" opacity=".5"/><path d="M88 34l24-14v50L88 56V34Z" stroke="currentColor" stroke-width="1.4" opacity=".7"/></svg>
+      </div>
+      <p>الفيديو بياخد شوية دقايق (كل لقطة صورة كاملة الدقة). اضغط <b>اعمل الفيديو</b> واتفرج على الشريط.</p>
+    </div>
+  </section>
+
+  <!-- ============ LIBRARY ============ -->
+  <section class="panel-view" id="view-library">
+    <div class="hero small">
+      <h1>المكتبة</h1>
+      <p>كل اللي عملته محفوظ هنا على جهازك. تقدر تنزّله تاني أو تمسحه.</p>
+    </div>
+    <div class="lib-tools">
+      <div class="seg small" id="libFilter">
+        <button data-f="all" class="on">الكل</button>
+        <button data-f="image">صور</button>
+        <button data-f="video">فيديو</button>
+      </div>
+      <button class="ghost mini" id="btnClearLib">مسح الكل</button>
+    </div>
+    <div class="lib-grid" id="libGrid"></div>
+    <div class="empty" id="libEmpty"><p>المكتبة فاضية لحد ما تعمل أول صورة.</p></div>
+  </section>
+
+</main>
+
+<div class="queuebar" id="queueBar" hidden>
+  <span class="qdot"></span>
+  <span id="queueText">—</span>
+</div>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="lb-close" id="lbClose" aria-label="إغلاق">✕</button>
+  <div class="lb-inner" id="lbInner"></div>
+</div>
+
+<footer class="foot">
+  <span>صور مولّدة بـ Pollinations (FLUX) — مجاني</span>
+  <span class="dot">•</span>
+  <span>الفيديو بيتركّب ويتعمله إنتاج جوّه المتصفح</span>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
