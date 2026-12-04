@@ -1,15 +1,15 @@
 // prompts.js — Arabic → English prompt engine + style presets
-// كل حاجة محلية: من غير أي طلبات شبكة، فبتشتغل على طول.
+// الطريق الأساسي: تحسين بالـ AI عبر نموذج نصي مجاني. لو الشبكة رفضت، قاموس محلي عربي→إنجليزي.
 
 export const STYLES = [
-  { id: 'real',   ar: 'واقعي',     en: 'photorealistic, natural light, true-to-life detail, 50mm lens, sharp focus, documentary photography' },
-  { id: 'cine',   ar: 'سينمائي',   en: 'cinematic still, anamorphic lens, dramatic rim light, teal and amber grade, shallow depth of field, film grain' },
-  { id: 'portrait', ar: 'بورتريه', en: 'studio portrait, 85mm, soft key light, catchlights in the eyes, skin texture detail, bokeh background' },
-  { id: 'product', ar: 'منتج',     en: 'product photography, seamless backdrop, softbox lighting, glossy reflections, macro detail, commercial quality' },
-  { id: 'night',  ar: 'ليلي',      en: 'night scene, city lights bokeh, neon reflections on wet ground, long exposure, moody low key lighting' },
-  { id: 'golden', ar: 'غروب',      en: 'golden hour, warm sun flare, long shadows, atmospheric haze, backlit silhouette' },
-  { id: 'doc',    ar: 'وثائقي',    en: 'editorial documentary photograph, available light, candid moment, 35mm, natural colors' },
-  { id: 'vintage',ar: 'قديم',      en: 'vintage film photograph, kodak portra tones, halation, slight grain, 1970s color palette' },
+  { id: 'real',    ar: 'واقعي',   en: 'photorealistic, natural light, true-to-life detail, 50mm lens, sharp focus, documentary photography' },
+  { id: 'cine',    ar: 'سينمائي', en: 'cinematic still, anamorphic lens, dramatic rim light, teal and amber grade, shallow depth of field, film grain' },
+  { id: 'portrait',ar: 'بورتريه', en: 'studio portrait, 85mm, soft key light, catchlights in the eyes, skin texture detail, bokeh background' },
+  { id: 'product', ar: 'منتج',    en: 'product photography, seamless backdrop, softbox lighting, glossy reflections, macro detail, commercial quality' },
+  { id: 'night',   ar: 'ليلي',    en: 'night scene, city lights bokeh, neon reflections on wet ground, long exposure, moody low key lighting' },
+  { id: 'golden',  ar: 'غروب',    en: 'golden hour, warm sun flare, long shadows, atmospheric haze, backlit silhouette' },
+  { id: 'doc',     ar: 'وثائقي',  en: 'editorial documentary photograph, available light, candid moment, 35mm, natural colors' },
+  { id: 'vintage', ar: 'قديم',    en: 'vintage film photograph, kodak portra tones, halation, slight grain, 1970s color palette' },
 ];
 
 export const RATIOS = {
@@ -27,8 +27,7 @@ export const RATIOS = {
   ],
 };
 
-// كلمات عربي → إنجليزي. مش قاموس كامل، ده اللي بيتكرر في أوصاف الناس.
-const DICT = {
+const RAW_DICT = {
   'راجل':'a man','رجل':'a man','ولد':'a boy','شاب':'a young man','عجوز':'an old man','طفل':'a child',
   'ست':'a woman','امرأة':'a woman','بنت':'a girl','فتاة':'a young woman','عروسة':'a bride','جد':'a grandfather',
   'ناس':'people','شخص':'a person','عيلة':'a family','أصدقاء':'friends','جيش':'soldiers','شرطي':'a policeman',
@@ -37,12 +36,12 @@ const DICT = {
   'سمكة':'a fish','دولفين':'a dolphin','ثعلب':'a fox','ذئب':'a wolf','غزال':'a gazelle','بقرة':'a cow',
   'صحراء':'desert','بحر':'sea','نهر':'river','جبل':'mountains','غابة':'forest','مدينة':'city','قرية':'village',
   'شارع':'street','بيت':'a house','مسجد':'a mosque','كنيسة':'a church','برج':'a tower','مبنى':'a building',
-  'سوق':'a market','مقهى':'a cafe','مطعم':'a restaurant','محل':'a shop','مصنع':'a factory','مدرسة':'a school',
+  'سوق':'a market','مقهى':'an old cafe','مطعم':'a restaurant','محل':'a shop','مصنع':'a factory','مدرسة':'a school',
   'ملعب':'a stadium','كوبري':'a bridge','طريق':'a road','نافورة':'a fountain','حديقة':'a garden','شاطئ':'a beach',
   'سماء':'sky','نجوم':'stars','قمر':'the moon','شمس':'the sun','سحاب':'clouds','مطر':'rain','تلج':'snow',
   'ضباب':'fog','برق':'lightning','رمل':'sand','تراب':'dust','مياه':'water','موج':'waves','نار':'fire',
-  'عربية':'a car','عربية قديمة':'a classic car','موتوسيكل':'a motorcycle','طيارة':'an airplane','مركب':'a boat',
-  'قطر':'a train','عجلة':'a bicycle','توك توك':'a tuk-tuk','اتوبيس':'a bus','كاميرا':'a camera',
+  'عربية':'a car','موتوسيكل':'a motorcycle','طيارة':'an airplane','مركب':'a boat','قطر':'a train',
+  'عجلة':'a bicycle','توك توك':'a tuk-tuk','اتوبيس':'a bus','كاميرا':'a camera',
   'موبايل':'a smartphone','لابتوب':'a laptop','ساعة':'a watch','عطر':'a perfume bottle','جزمة':'shoes',
   'هدوم':'clothes','فستان':'a dress','بدلة':'a suit','شنطة':'a bag','نضارة':'glasses','خاتم':'a ring',
   'أكل':'food','اكل':'food','قهوة':'coffee','شاي':'tea','عصير':'juice','فاكهة':'fruit','خضار':'vegetables',
@@ -55,23 +54,33 @@ const DICT = {
   'قريب':'close-up','بعيد':'wide shot','واسع':'wide angle','بورتريه':'portrait','ماكرو':'macro',
   'من فوق':'from above, aerial view','من تحت':'from below, low angle','جانبي':'side view','من ورا':'from behind',
   'صباح':'morning','ليل':'night','نهار':'daytime','فجر':'dawn','غروب':'golden hour sunset','عصر':'afternoon',
+  'بيشرب':'drinking','يشرب':'drinking','بيأكل':'eating','ياكل':'eating','واقف':'standing','قاعد':'sitting',
+  'ماشي':'walking','بيجري':'running','بيضحك':'laughing','بيبص':'looking at the camera','حامل':'holding',
+  'لابس':'wearing','بينام':'sleeping','بيقرا':'reading','بيشتغل':'working','بيصلي':'praying',
+  'دقن':'beard','شعر':'hair','عيون':'eyes','ايد':'hand','وش':'face',
   'مصر':'Egypt','القاهرة':'Cairo','الجيزة':'Giza','الاسكندرية':'Alexandria','الإسكندرية':'Alexandria',
   'الأهرام':'the pyramids','الاهرام':'the pyramids','النيل':'the Nile','الصعيد':'Upper Egypt','سيناء':'Sinai',
   'الفيوم':'Fayoum','أسوان':'Aswan','الغردقة':'Hurghada','شرم الشيخ':'Sharm El-Sheikh',
 };
 
-const STOP = new Set(['في','على','من','الى','إلى','عن','مع','و','او','أو','اللي','الذي','التي','بي','ب','ل','ك','ده','دي','هو','هي','انا','أنا','فيه','فيها','عند','عندي','بعد','قبل','لحد','زي','كده','كدا','بقى','جدا','جداً','اوي','أوي','شكل','حاجة','حاجه','عامل','عاملة']);
+const STOP = new Set(['في','على','من','الى','عن','مع','و','او','اللي','الذي','التي','بي','ب','ل','ك','ده','دي','هو','هي','انا','فيه','فيها','عند','عندي','بعد','قبل','لحد','زي','كده','كدا','بقى','جدا','اوي','شكل','حاجة','عامل','عاملة','عايز','عاوز','ممكن','يكون']);
 
 function normalize(s){
   return s.replace(/[\u064B-\u0652\u0670\u0640]/g,'')
           .replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه');
 }
 
+// المفاتيح لازم تتطبّع بنفس الطريقة عشان تطابق
+const DICT = {};
+for (const k in RAW_DICT){
+  DICT[normalize(k)] = RAW_DICT[k];
+  DICT[normalize(k).replace(/^ال/,'')] = RAW_DICT[k];
+}
+
 function tokens(s){
   return s.replace(/[.,،؛!?؟:()"'«»\-]/g,' ').split(/\s+/).filter(Boolean);
 }
 
-// يحوّل نص عربي لإنجليزي بأطول تطابق ممكن (كلمتين ثم كلمة)
 export function translateAr(input){
   const t = tokens(input);
   const out = [];
@@ -80,9 +89,7 @@ export function translateAr(input){
     if (t[i+1] && DICT[two]) { out.push(DICT[two]); i++; continue; }
     const one = normalize(t[i]);
     if (DICT[one]) { out.push(DICT[one]); continue; }
-    const bare = one.replace(/^(ال)/,'');
-    if (DICT[bare]) { out.push(DICT[bare]); continue; }
-    if (STOP.has(bare) || STOP.has(one)) continue;
+    if (STOP.has(one) || STOP.has(one.replace(/^ال/,''))) continue;
     if (/^[a-zA-Z0-9]/.test(t[i])) out.push(t[i]);
   }
   return out.join(' ').replace(/\s+/g,' ').trim();
@@ -90,41 +97,61 @@ export function translateAr(input){
 
 const isArabic = s => /[\u0600-\u06FF]/.test(s);
 
-// بناء البرومبت النهائي
-export function buildPrompt(raw, styleId, extra){
-  const style = STYLES.find(s => s.id === styleId) || STYLES[0];
-  let core = raw.trim();
-  let translated = false;
-  if (isArabic(core)){
-    const en = translateAr(core);
-    if (en.split(' ').length >= 2){ core = en; translated = true; }
-  }
-  const parts = [core];
-  if (styleId !== 'real') parts.push(style.en);
-  else parts.push(style.en);
-  if (extra) parts.push(extra);
-  return { prompt: parts.filter(Boolean).join(', '), translated, core };
-}
+/* ---------- تحسين بالـ AI (نموذج نصي مجاني، بدون مفتاح) ---------- */
+const MEM = new Map();
 
-// تحسين اختياري عبر نموذج نصي مجاني (بيتفشل بهدوء لو الشبكة رفضت)
 export async function aiEnhance(raw, signal){
-  const sys = 'You are an expert prompt engineer for a photorealistic image model. Rewrite the user description as ONE vivid English image prompt, max 55 words. Keep every concrete detail. Add camera/lens/lighting only if it helps realism. Reply with the prompt only, no quotes, no explanation.';
   const url = 'https://text.pollinations.ai/openai';
+  const sys = 'You are an expert prompt engineer for a photorealistic image model. Rewrite the user description as ONE vivid English image prompt, max 55 words. Keep every concrete detail: subject, action, place, time, mood. Add camera, lens and lighting only where they help realism. Reply with the prompt only. No quotes, no explanation.';
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model: 'openai',
       messages: [{ role: 'system', content: sys }, { role: 'user', content: raw }],
-      max_tokens: 220
+      max_tokens: 260
     }),
     signal
   });
   if (!res.ok) throw new Error('enhance ' + res.status);
   const j = await res.json();
-  const txt = (j?.choices?.[0]?.message?.content || '').trim().replace(/^["'«]|["'»]$/g,'');
+  let txt = (j?.choices?.[0]?.message?.content || '').trim();
+  txt = txt.replace(/^```[a-z]*\s*/i,'').replace(/```$/,'').replace(/^["'«]|["'»]$/g,'').trim();
   if (!txt || txt.length < 8) throw new Error('empty');
   return txt;
+}
+
+/* ---------- البرومبت النهائي ---------- */
+export async function resolvePrompt(raw, styleId, { enhance = true } = {}){
+  const style = STYLES.find(s => s.id === styleId) || STYLES[0];
+  const text = raw.trim();
+  const key = styleId + '|' + text;
+  let core = text, how = 'as-is';
+
+  if (isArabic(text)){
+    if (MEM.has(key)){ core = MEM.get(key); how = 'ai'; }
+    else if (enhance){
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 9000);
+        core = await aiEnhance(text, ctrl.signal);
+        clearTimeout(t);
+        MEM.set(key, core); how = 'ai';
+      } catch(e){
+        core = translateAr(text) || text; how = 'dict';
+      }
+    } else {
+      core = translateAr(text) || text; how = 'dict';
+    }
+  }
+  const prompt = [core, style.en].filter(Boolean).join(', ');
+  return { prompt, core, how };
+}
+
+// متوافق مع الكود القديم
+export function buildPrompt(raw, styleId){
+  const style = STYLES.find(s => s.id === styleId) || STYLES[0];
+  return { prompt: [raw.trim(), style.en].join(', '), translated: false, core: raw.trim() };
 }
 
 // لقطات الفيديو: كل لقطة زاوية مختلفة عشان يبان فيه مونتاج
