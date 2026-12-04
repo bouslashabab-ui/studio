@@ -251,3 +251,11 @@ textarea:focus{outline:none;border-color:rgba(240,194,116,.5);box-shadow:0 0 0 3
   .results{grid-template-columns:1fr}
   .hero p{font-size:13px}
 }
+
+/* ---------- trim ---------- */
+.trim{padding:11px 13px 13px;background:rgba(0,0,0,.55);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:9px}
+.trim[hidden]{display:none}
+.trim-row{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted);font-weight:700}
+.trim-row input[type=range]{flex:1;accent-color:#e0a23e;height:4px}
+.trim-row b{font-variant-numeric:tabular-nums;color:#f0c274;min-width:38px;text-align:center}
+.trim .apply{align-self:flex-start}
