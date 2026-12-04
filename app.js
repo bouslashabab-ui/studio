@@ -1,5 +1,5 @@
 // app.js — واجهة الاستوديو
-import { STYLES, RATIOS, buildPrompt, aiEnhance, SHOT_PLAN } from './js/prompts.js';
+import { STYLES, RATIOS, resolvePrompt, aiEnhance, SHOT_PLAN } from './js/prompts.js';
 import { fitSize, generate, upscale2x, onQueue, state, randSeed } from './js/img.js';
 import { renderVideo, VIDEO_SIZES } from './js/video.js';
 import * as store from './js/store.js';
@@ -110,6 +110,7 @@ const I = {
   eye:'<svg viewBox="0 0 24 24" fill="none"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.8" stroke="currentColor" stroke-width="1.7"/></svg>',
   del:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M9 7V5h6v2m-8 0 1 13h8l1-13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
   copy:'<svg viewBox="0 0 24 24" fill="none"><rect x="8" y="8" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7"/></svg>',
+  cut:'<svg viewBox="0 0 24 24" fill="none"><circle cx="6" cy="7" r="2.6" stroke="currentColor" stroke-width="1.7"/><circle cx="6" cy="17" r="2.6" stroke="currentColor" stroke-width="1.7"/><path d="M8.2 8.8 20 17M8.2 15.2 20 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
 };
 
 /* ================= تحميل ================= */
@@ -155,6 +156,7 @@ function cardFor(item){
   const tag = document.createElement('span');
   tag.className = 'tag';
   tag.textContent = `${item.w}×${item.h}`;
+  tag.dir = 'ltr';
   card.appendChild(tag);
 
   const meta = document.createElement('div');
@@ -190,8 +192,12 @@ $('#btnImage').addEventListener('click', async () => {
   const btn = $('#btnImage');
   imgBusy = true; btn.disabled = true;
   const { w, h } = fitSize(RATIOS.image.find(r => r.id === curRatioImg).r);
-  const { prompt } = buildPrompt(raw, curStyle);
   $('#imageEmpty').hidden = true;
+  btn.innerHTML = '✦ بجهّز الوصف…';
+  let prompt;
+  try { prompt = (await resolvePrompt(raw, curStyle)).prompt; }
+  catch(e){ prompt = raw; }
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h1.2l.9-1.5A2 2 0 0 1 9.8 2.6h4.4a2 2 0 0 1 1.7 1l.9 1.4H18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.6"/></svg> ولّد الصور';
 
   for (let i = 0; i < imgCount; i++){
     const seed = randSeed();
@@ -226,7 +232,8 @@ function videoCard(item){
   card.appendChild(v);
   const tag = document.createElement('span');
   tag.className = 'tag';
-  tag.textContent = `${item.w}×${item.h} • ${Math.round(item.duration)}ث`;
+  tag.textContent = `${item.w}×${item.h} · ${Math.round(item.duration)}s`;
+  tag.dir = 'ltr';
   card.appendChild(tag);
   const meta = document.createElement('div');
   meta.className = 'meta';
@@ -237,8 +244,41 @@ function videoCard(item){
   const b2 = document.createElement('button');
   b2.className = 'iconbtn'; b2.title = 'عرض'; b2.innerHTML = I.eye;
   b2.onclick = () => openLightbox(v.src, 'video');
-  meta.append(b1, b2);
+  const b3 = document.createElement('button');
+  b3.className = 'iconbtn'; b3.title = 'قص'; b3.innerHTML = I.cut;
+  meta.append(b1, b2, b3);
   card.appendChild(meta);
+
+  const trim = document.createElement('div');
+  trim.className = 'trim'; trim.hidden = true;
+  trim.innerHTML = '<div class="trim-row"><label>من</label><input type="range" min="0" max="' + (item.duration - 1) + '" step="0.5" value="0"><b class="t-from">0</b></div>'
+                 + '<div class="trim-row"><label>لـ</label><input type="range" min="1" max="' + item.duration + '" step="0.5" value="' + item.duration + '"><b class="t-to">' + item.duration + '</b></div>'
+                 + '<button class="ghost mini apply">قص واعمل نسخة</button>';
+  card.appendChild(trim);
+  b3.onclick = () => { trim.hidden = !trim.hidden; };
+  const ranges = trim.querySelectorAll('input');
+  const fromEl = trim.querySelector('.t-from'), toEl = trim.querySelector('.t-to');
+  ranges[0].oninput = () => { fromEl.textContent = ranges[0].value; if (+ranges[0].value >= +ranges[1].value) ranges[1].value = +ranges[0].value + 1; toEl.textContent = ranges[1].value; };
+  ranges[1].oninput = () => { toEl.textContent = ranges[1].value; if (+ranges[1].value <= +ranges[0].value) ranges[0].value = +ranges[1].value - 1; fromEl.textContent = ranges[0].value; };
+  trim.querySelector('.apply').onclick = async e => {
+    if (!item.shots || !item.params) return toast('الفيديو ده مش متخزّن كفاية للقص', true);
+    const btn = e.target; btn.disabled = true; btn.textContent = 'بيقص…';
+    try {
+      const bms = await Promise.all(item.shots.map(b => createImageBitmap(b)));
+      const res = await renderVideo({
+        shots: bms, w: item.params.w, h: item.params.h, fps: item.params.fps,
+        perShot: item.params.perShot, music: item.params.music,
+        from: +ranges[0].value, to: +ranges[1].value, onProgress: () => {}
+      });
+      bms.forEach(b => b.close?.());
+      const id = 'vid-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
+      const clone = { ...item, id, blob: res.blob, ext: res.ext, mime: res.mime, duration: res.duration, ts: Date.now() };
+      await store.put(clone);
+      $('#videoResults').prepend(videoCard(clone));
+      toast('النسخة المقصوصة جاهزة');
+    } catch(err){ toast(err.message || 'القص فشل', true); }
+    btn.disabled = false; btn.textContent = 'قص واعمل نسخة';
+  };
   return card;
 }
 
@@ -258,10 +298,14 @@ $('#btnVideo').addEventListener('click', async () => {
   $('#videoEmpty').hidden = true;
 
   const { w, h } = fitSize(RATIOS.video.find(r => r.id === curRatioVid).r);
-  const base = buildPrompt(raw, curStyle).prompt;
+  setProgress(0.02, 'بجهّز الوصف…');
+  let base;
+  try { base = (await resolvePrompt(raw, curStyle)).prompt; }
+  catch(e){ base = raw; }
   const plan = SHOT_PLAN.slice(0, shotCount);
   const bitmaps = [];
   const posters = [];
+  const shotBlobs = [];
 
   try {
     for (let i = 0; i < shotCount; i++){
@@ -270,6 +314,7 @@ $('#btnVideo').addEventListener('click', async () => {
       const out = await generate(prompt, { w, h, seed: randSeed() });
       const bmp = await createImageBitmap(out.blob);
       bitmaps.push(bmp);
+      shotBlobs.push(out.blob);
       const c = document.createElement('canvas');
       c.width = 320; c.height = Math.round(320 * h / w);
       c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
@@ -288,7 +333,9 @@ $('#btnVideo').addEventListener('click', async () => {
     const item = {
       id, kind: 'video', blob: res.blob, ext: res.ext, mime: res.mime,
       w: res.w, h: res.h, duration: res.duration, ts: Date.now(),
-      prompt: raw, poster: posters[0]
+      prompt: raw, poster: posters[0],
+      shots: shotBlobs,
+      params: { w: size.w, h: size.h, fps: 30, perShot: shotDur, music: curMusic, full: shotDur * shotCount }
     };
     await store.put(item);
     $('#videoResults').prepend(videoCard(item));
