@@ -57,7 +57,7 @@ const RAW_DICT = {
   'بيشرب':'drinking','يشرب':'drinking','بيأكل':'eating','ياكل':'eating','واقف':'standing','قاعد':'sitting',
   'ماشي':'walking','بيجري':'running','بيضحك':'laughing','بيبص':'looking at the camera','حامل':'holding',
   'لابس':'wearing','بينام':'sleeping','بيقرا':'reading','بيشتغل':'working','بيصلي':'praying',
-  'دقن':'beard','شعر':'hair','عيون':'eyes','ايد':'hand','وش':'face',
+  'دقن':'beard','قهوه':'coffee','مقهي':'an old cafe','شارع قديم':'an old street','بنت':'a young woman','شعر':'hair','عيون':'eyes','ايد':'hand','وش':'face',
   'مصر':'Egypt','القاهرة':'Cairo','الجيزة':'Giza','الاسكندرية':'Alexandria','الإسكندرية':'Alexandria',
   'الأهرام':'the pyramids','الاهرام':'the pyramids','النيل':'the Nile','الصعيد':'Upper Egypt','سيناء':'Sinai',
   'الفيوم':'Fayoum','غبار':'dust','هوا':'air','ريح':'wind','أسوان':'Aswan','الغردقة':'Hurghada','شرم الشيخ':'Sharm El-Sheikh',
@@ -99,6 +99,11 @@ const isArabic = s => /[\u0600-\u06FF]/.test(s);
 
 /* ---------- تحسين بالـ AI (نموذج نصي مجاني، بدون مفتاح) ---------- */
 const MEM = new Map();
+function loadCache(){
+  try { const raw = localStorage.getItem('studio_enh'); return raw ? JSON.parse(raw) : {}; } catch(e){ return {}; }
+}
+function saveCache(o){ try { localStorage.setItem('studio_enh', JSON.stringify(o)); } catch(e){} }
+let DISK = loadCache();
 
 export async function aiEnhance(raw, signal){
   const url = 'https://text.pollinations.ai/openai';
@@ -130,13 +135,14 @@ export async function resolvePrompt(raw, styleId, { enhance = true } = {}){
 
   if (isArabic(text)){
     if (MEM.has(key)){ core = MEM.get(key); how = 'ai'; }
+    else if (DISK[key]){ core = DISK[key]; MEM.set(key, core); how = 'ai'; }
     else if (enhance){
       try {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), 25000);
         core = await aiEnhance(text, ctrl.signal);
         clearTimeout(t);
-        MEM.set(key, core); how = 'ai';
+        MEM.set(key, core); DISK[key] = core; saveCache(DISK); how = 'ai';
       } catch(e){
         core = translateAr(text) || text; how = 'dict';
       }
