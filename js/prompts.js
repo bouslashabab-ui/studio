@@ -34,7 +34,7 @@ const RAW_DICT = {
   'أسد':'a lion','اسد':'a lion','نمر':'a tiger','فهد':'a cheetah','قط':'a cat','قطة':'a cat','كلب':'a dog',
   'حصان':'a horse','جمل':'a camel','فيل':'an elephant','عصفور':'a small bird','صقر':'a falcon','نسر':'an eagle',
   'سمكة':'a fish','دولفين':'a dolphin','ثعلب':'a fox','ذئب':'a wolf','غزال':'a gazelle','بقرة':'a cow',
-  'صحراء':'desert','بحر':'sea','نهر':'river','جبل':'mountains','غابة':'forest','مدينة':'city','قرية':'village',
+  'صحراء':'desert','صحرا':'desert','بحر':'sea','نهر':'river','جبل':'mountains','غابة':'forest','مدينة':'city','قرية':'village',
   'شارع':'street','بيت':'a house','مسجد':'a mosque','كنيسة':'a church','برج':'a tower','مبنى':'a building',
   'سوق':'a market','مقهى':'an old cafe','مطعم':'a restaurant','محل':'a shop','مصنع':'a factory','مدرسة':'a school',
   'ملعب':'a stadium','كوبري':'a bridge','طريق':'a road','نافورة':'a fountain','حديقة':'a garden','شاطئ':'a beach',
@@ -60,7 +60,7 @@ const RAW_DICT = {
   'دقن':'beard','شعر':'hair','عيون':'eyes','ايد':'hand','وش':'face',
   'مصر':'Egypt','القاهرة':'Cairo','الجيزة':'Giza','الاسكندرية':'Alexandria','الإسكندرية':'Alexandria',
   'الأهرام':'the pyramids','الاهرام':'the pyramids','النيل':'the Nile','الصعيد':'Upper Egypt','سيناء':'Sinai',
-  'الفيوم':'Fayoum','أسوان':'Aswan','الغردقة':'Hurghada','شرم الشيخ':'Sharm El-Sheikh',
+  'الفيوم':'Fayoum','غبار':'dust','هوا':'air','ريح':'wind','أسوان':'Aswan','الغردقة':'Hurghada','شرم الشيخ':'Sharm El-Sheikh',
 };
 
 const STOP = new Set(['في','على','من','الى','عن','مع','و','او','اللي','الذي','التي','بي','ب','ل','ك','ده','دي','هو','هي','انا','فيه','فيها','عند','عندي','بعد','قبل','لحد','زي','كده','كدا','بقى','جدا','اوي','شكل','حاجة','عامل','عاملة','عايز','عاوز','ممكن','يكون']);
@@ -133,7 +133,7 @@ export async function resolvePrompt(raw, styleId, { enhance = true } = {}){
     else if (enhance){
       try {
         const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), 9000);
+        const t = setTimeout(() => ctrl.abort(), 25000);
         core = await aiEnhance(text, ctrl.signal);
         clearTimeout(t);
         MEM.set(key, core); how = 'ai';
