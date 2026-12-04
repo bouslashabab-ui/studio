@@ -192,7 +192,7 @@ export async function renderVideo({ shots, w, h, fps = 30, perShot = 4, music = 
   const codec = await pickVideoCodec(w, h, fps);
   if (codec){
     try {
-      const { Muxer, ArrayBufferTarget } = await import('./lib/mp4-muxer.mjs');
+      const { Muxer, ArrayBufferTarget } = await import('../lib/mp4-muxer.mjs');
       const audio = music !== 'none' ? makeMusic(music, total) : null;
       const useAudio = audio && ('AudioEncoder' in window);
 
@@ -261,13 +261,14 @@ export async function renderVideo({ shots, w, h, fps = 30, perShot = 4, music = 
   if (music !== 'none'){
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') await audioCtx.resume();
       const mus = makeMusic(music, total, audioCtx.sampleRate);
       const buf = audioCtx.createBuffer(2, mus.L.length, mus.sr);
       buf.copyToChannel(mus.L, 0); buf.copyToChannel(mus.R, 1);
       const src = audioCtx.createBufferSource(); src.buffer = buf;
       const dst = audioCtx.createMediaStreamDestination();
-      src.connect(dst); src.start();
-      dst.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      src.connect(dst); src.start(audioCtx.currentTime + 0.05);
+      if (audioCtx.state === 'running') dst.stream.getAudioTracks().forEach(t => stream.addTrack(t));
     } catch(e){}
   }
 
@@ -298,6 +299,7 @@ export async function renderVideo({ shots, w, h, fps = 30, perShot = 4, music = 
   try { await audioCtx?.close(); } catch(e){}
 
   const blob = new Blob(chunks, { type: 'video/webm' });
+  if (!blob.size) throw new Error('إنكود الفيديو فشل على المتصفح ده');
   onProgress?.(1);
   return { blob, ext: 'webm', mime: 'video/webm', w, h, fps, duration: total };
 }
