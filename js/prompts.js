@@ -2,14 +2,14 @@
 // الطريق الأساسي: تحسين بالـ AI عبر نموذج نصي مجاني. لو الشبكة رفضت، قاموس محلي عربي→إنجليزي.
 
 export const STYLES = [
-  { id: 'real',    ar: 'واقعي',   en: 'photorealistic, natural light, true-to-life detail, 50mm lens, sharp focus, documentary photography' },
-  { id: 'cine',    ar: 'سينمائي', en: 'cinematic still, anamorphic lens, dramatic rim light, teal and amber grade, shallow depth of field, film grain' },
-  { id: 'portrait',ar: 'بورتريه', en: 'studio portrait, 85mm, soft key light, catchlights in the eyes, skin texture detail, bokeh background' },
-  { id: 'product', ar: 'منتج',    en: 'product photography, seamless backdrop, softbox lighting, glossy reflections, macro detail, commercial quality' },
-  { id: 'night',   ar: 'ليلي',    en: 'night scene, city lights bokeh, neon reflections on wet ground, long exposure, moody low key lighting' },
-  { id: 'golden',  ar: 'غروب',    en: 'golden hour, warm sun flare, long shadows, atmospheric haze, backlit silhouette' },
-  { id: 'doc',     ar: 'وثائقي',  en: 'editorial documentary photograph, available light, candid moment, 35mm, natural colors' },
-  { id: 'vintage', ar: 'قديم',    en: 'vintage film photograph, kodak portra tones, halation, slight grain, 1970s color palette' },
+  { id: 'real',    ar: 'واقعي',   en: 'candid photograph, available light, real skin and material texture, natural imperfections, unretouched, slight motion blur, no beauty filter, 35mm lens' },
+  { id: 'cine',    ar: 'سينمائي', en: 'cinematic film still, anamorphic lens, dramatic rim light, teal and amber grade, shallow depth of field, 35mm film grain' },
+  { id: 'portrait',ar: 'بورتريه', en: 'candid portrait photograph, window light, visible skin texture and pores, unretouched, 85mm f/2, no beauty filter' },
+  { id: 'product', ar: 'منتج',    en: 'product photograph, seamless backdrop, softbox light, real material texture, macro detail, commercial catalogue' },
+  { id: 'night',   ar: 'ليلي',    en: 'night photograph, city lights bokeh, neon reflections on wet asphalt, high ISO grain, handheld camera' },
+  { id: 'golden',  ar: 'غروب',    en: 'golden hour photograph, warm sun flare, long shadows, backlit haze, real dust in the air' },
+  { id: 'doc',     ar: 'وثائقي',  en: 'documentary photograph, available light, candid moment, 35mm, natural color, no retouching' },
+  { id: 'vintage', ar: 'قديم',    en: 'vintage film photograph, kodak portra tones, halation, visible grain, 1970s color palette' },
 ];
 
 export const RATIOS = {
@@ -102,7 +102,7 @@ const MEM = new Map();
 
 export async function aiEnhance(raw, signal){
   const url = 'https://text.pollinations.ai/openai';
-  const sys = 'You are an expert prompt engineer for a photorealistic image model. Rewrite the user description as ONE vivid English image prompt, max 55 words. Keep every concrete detail: subject, action, place, time, mood. Add camera, lens and lighting only where they help realism. Reply with the prompt only. No quotes, no explanation.';
+  const sys = 'You write prompts for a photorealistic image model. Rewrite the user description as ONE English prompt of a real photograph, max 50 words. Hard rules: describe a camera photograph, never an illustration or a render; name the light, the lens and the real texture of skin, cloth and stone; keep every concrete detail the user gave (subject, action, place, time); do NOT use the words beautiful, perfect, stunning, highly detailed, 8k, masterpiece, CGI, render, digital art, or any beauty-filter language. Reply with the prompt only, no quotes, no explanation.';
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
