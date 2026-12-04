@@ -132,9 +132,11 @@ async function pickVideoCodec(w, h, fps){
   return null;
 }
 
-export async function renderVideo({ shots, w, h, fps = 30, perShot = 4, music = 'epic', onProgress }){
+export async function renderVideo({ shots, w, h, fps = 30, perShot = 4, music = 'epic', onProgress, from = 0, to = null }){
   const n = shots.length;
-  const total = n * perShot;
+  const full = n * perShot;
+  const startAt = clamp(from, 0, full - 0.5);
+  const total = clamp((to == null ? full : to) - startAt, 0.6, full);
   const frames = Math.round(total * fps);
   const trans = Math.min(0.7, perShot * 0.22);
 
@@ -211,9 +213,9 @@ export async function renderVideo({ shots, w, h, fps = 30, perShot = 4, music = 
       venc.configure({ codec, width: w, height: h, bitrate: 8_000_000, framerate: fps, latencyMode: 'quality' });
 
       for (let f = 0; f < frames; f++){
-        const t = f / fps;
+        const t = startAt + f / fps;
         drawFrame(t);
-        const vf = new VideoFrame(canvas, { timestamp: Math.round(t * 1e6), duration: Math.round(1e6 / fps) });
+        const vf = new VideoFrame(canvas, { timestamp: Math.round((f / fps) * 1e6), duration: Math.round(1e6 / fps) });
         venc.encode(vf, { keyFrame: f % (fps * 2) === 0 });
         vf.close();
         if (venc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
@@ -286,7 +288,7 @@ export async function renderVideo({ shots, w, h, fps = 30, perShot = 4, music = 
     const step = () => {
       const t = (performance.now() - t0) / 1000;
       if (t >= total){ resolve(); return; }
-      drawFrame(Math.min(t, total - 0.001));
+      drawFrame(Math.min(startAt + t, full - 0.001));
       onProgress?.(0.55 + 0.4 * (t / total));
       requestAnimationFrame(step);
     };
